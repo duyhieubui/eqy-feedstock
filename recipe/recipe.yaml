@@ -6,7 +6,7 @@ source:
   url: https://codeload.github.com/YosysHQ/eqy/tar.gz/91b2178dc5b141aba3794d1d088740f9d1a48a54
   sha256: 66913ef474041c94f4e9ce3af1a7458e79dd75ca5b2e97ee01d66f3421d42017
 build:
-  number: 1
+  number: 2
   skip: not (linux and x86_64)
 requirements:
   build:
@@ -15,12 +15,14 @@ requirements:
     - make
   host:
     - yosys 0.62.*
+    - readline
     - zlib
   run:
     - yosys 0.62.*
     - python
     - click
     - make
+    - readline
     - symbiyosys 0.62.*
 tests:
   - script:
