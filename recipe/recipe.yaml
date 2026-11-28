@@ -1,0 +1,40 @@
+schema_version: 1
+package:
+  name: eqy
+  version: "0.62.0"
+source:
+  url: https://codeload.github.com/YosysHQ/eqy/tar.gz/91b2178dc5b141aba3794d1d088740f9d1a48a54
+  sha256: 66913ef474041c94f4e9ce3af1a7458e79dd75ca5b2e97ee01d66f3421d42017
+build:
+  number: 0
+  skip: not (linux and x86_64)
+requirements:
+  build:
+    - ${{ compiler('cxx') }}
+    - ${{ stdlib('c') }}
+    - make
+  host:
+    - yosys 0.62.*
+    - zlib
+  run:
+    - yosys 0.62.*
+    - python
+    - click
+    - symbiyosys 0.62.*
+tests:
+  - script:
+      - cd examples/simple
+      - eqy -f counter.eqy
+    files:
+      source:
+        - examples/simple/counter.eqy
+        - examples/simple/counter.sv
+about:
+  homepage: https://yosyshq.readthedocs.io/projects/eqy/
+  repository: https://github.com/YosysHQ/eqy
+  license: ISC
+  license_file: COPYING
+  summary: Hardware equivalence checking with Yosys
+extra:
+  recipe-maintainers:
+    - duyhieubui
