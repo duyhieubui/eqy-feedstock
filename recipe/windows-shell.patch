@@ -1,5 +1,14 @@
 --- a/src/eqy_job.py
 +++ b/src/eqy_job.py
+@@ -3,7 +3,7 @@
+     import resource, fcntl
+ import subprocess, signal
+ from select import select
+-from time import time, localtime
++from time import time, localtime, sleep
+ import click
+ 
+ 
 @@ -38,21 +38,7 @@
          self.job = job
          self.info = info
