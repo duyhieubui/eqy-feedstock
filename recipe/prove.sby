@@ -1,0 +1,15 @@
+[options]
+mode prove
+depth 3
+
+[engines]
+smtbmc bitwuzla
+
+[script]
+read -formal example.v
+prep -top example
+
+[file example.v]
+module example(input [3:0] a);
+    always @* assert ((a ^ a) == 0);
+endmodule

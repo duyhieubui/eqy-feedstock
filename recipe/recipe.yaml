@@ -33,10 +33,10 @@ requirements:
   run:
     - python
     - click
-    - symbiyosys 0.62.*
     - if: win
       then:
         - yosys ==0.62_0_g7326bb7d6
+        - symbiyosys 0.62.*[build_number='>=1']
         - libgcc >=15
         - libstdcxx >=15
         - libwinpthread
@@ -47,6 +47,7 @@ requirements:
         - m2-grep
       else:
         - yosys 0.62.*
+        - symbiyosys 0.62.*
         - make
         - readline
 tests:
@@ -57,6 +58,13 @@ tests:
       source:
         - examples/simple/counter.eqy
         - examples/simple/counter.sv
+  - if: win
+    then:
+      script:
+        - sby -f prove.sby
+      files:
+        recipe:
+          - prove.sby
 about:
   homepage: https://yosyshq.readthedocs.io/projects/eqy/
   repository: https://github.com/YosysHQ/eqy
