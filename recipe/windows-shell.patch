@@ -32,7 +32,7 @@
          self.logfile = logfile
          self.noprintregex = None
          self.notify = []
-@@ -144,7 +144,12 @@
+@@ -144,7 +130,12 @@
                  fcntl.fcntl(self.p.stdout, fcntl.F_SETFL, fl | os.O_NONBLOCK)
  
              else: # pragma: no cover
@@ -48,7 +48,7 @@
              self.job.tasks_pending.remove(self)
 --- a/src/eqy.py
 +++ b/src/eqy.py
-@@ -35,7 +35,7 @@
+@@ -34,7 +34,7 @@
  
  def root_path():
      fn = getattr(sys.modules['__main__'], '__file__')
@@ -57,12 +57,51 @@
      return root_path
  
  class DictAction(argparse.Action):
-@@ -1068,6 +1068,8 @@
+@@ -849,7 +849,7 @@
  
-     with open(f"{args.workdir}/strategies.mk", "w") as make_f:
+ class EqyDummyStrategy(EqyStrategy):
+     def write(self, job, partition):
+-        with open(self.path(partition.name, "run.sh"), "w") as run_f:
++        with open(self.path(partition.name, "run.sh"), "w", newline="\n") as run_f:
+             print("echo UNKNOWN > status", file=run_f)
+             print(f"echo \"Setting unknown status for partition '{partition.name}' via dummy strategy '{self.name}'\"", file=run_f)
+ 
+@@ -865,7 +865,7 @@
+         return True
+ 
+     def write(self, job, partition):
+-        with open(self.path(partition.name, "run.sh"), "w") as run_f:
++        with open(self.path(partition.name, "run.sh"), "w", newline="\n") as run_f:
+             print(textwrap.dedent(f"""
+                 yosys -ql run.log run.ys
+                 if grep "SAT temporal induction proof finished - model found for base case: FAIL!" run.log > /dev/null ; then
+@@ -947,7 +947,7 @@
+                     flatten -wb; dffunmap; opt_expr -keepdc -undriven; opt_clean
+                 """[1:-1]), file=sby_f)
+ 
+-        with open(self.path(partition.name, "run.sh"), "w") as run_f:
++        with open(self.path(partition.name, "run.sh"), "w", newline="\n") as run_f:
+             print(textwrap.dedent(f"""
+                 STATUS=ERROR
+                 sby -f {partition.name}.sby > /dev/null && STATUS=$(awk '{{print $1}}' {partition.name}/status)
+@@ -1066,8 +1066,10 @@
+     if not os.path.isdir(args.workdir + "/strategies"):
+         os.mkdir(args.workdir + "/strategies")
+ 
+-    with open(f"{args.workdir}/strategies.mk", "w") as make_f:
++    with open(f"{args.workdir}/strategies.mk", "w", newline="\n") as make_f:
          def prmkf(*args, **kwargs): print(*args, file=make_f, **kwargs)
 +        if os.name == "nt":
 +            prmkf("SHELL := /usr/bin/bash")
          prmkf(".DEFAULT_GOAL := all\n")
          final_targets = []
          targets_by_partition = collections.defaultdict(list)
+@@ -1125,7 +1127,7 @@
+                 exit_with_error(f"No configured strategy supports partition {partition.name}")
+             final_targets.append(prev_strategy)
+ 
+-        with open(f"{args.workdir}/summary_targets.list", "w") as targets_f:
++        with open(f"{args.workdir}/summary_targets.list", "w", newline="\n") as targets_f:
+             for target in final_targets:
+                 print(target, file=targets_f)
+ 

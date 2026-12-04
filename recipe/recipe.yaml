@@ -9,7 +9,7 @@ source:
     - if: win
       then: windows-shell.patch
 build:
-  number: ${{ 3 if win else 2 }}
+  number: ${{ 4 if win else 2 }}
   skip: not (x86_64 and (linux or win))
 requirements:
   build:
