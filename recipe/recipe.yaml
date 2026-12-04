@@ -17,6 +17,7 @@ requirements:
       then:
         - gcc_win-64 15.*
         - gxx_win-64 15.*
+        - python 3.12.*
       else:
         - ${{ compiler('cxx') }}
         - ${{ stdlib('c') }}
@@ -25,7 +26,6 @@ requirements:
     - if: win
       then:
         - yosys ==0.62_0_g7326bb7d6
-        - python 3.12.*
       else:
         - yosys 0.62.*
         - readline
