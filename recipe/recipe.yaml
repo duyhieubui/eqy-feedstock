@@ -25,7 +25,7 @@ requirements:
   host:
     - if: win
       then:
-        - yosys ==0.62_0_g7326bb7d6
+        - yosys ==0.62_0_g7326bb7d6[build_number='>=5']
       else:
         - yosys 0.62.*
         - readline
@@ -35,7 +35,7 @@ requirements:
     - click
     - if: win
       then:
-        - yosys ==0.62_0_g7326bb7d6
+        - yosys ==0.62_0_g7326bb7d6[build_number='>=5']
         - symbiyosys 0.62.*[build_number='>=1']
         - libgcc >=15
         - libstdcxx >=15
