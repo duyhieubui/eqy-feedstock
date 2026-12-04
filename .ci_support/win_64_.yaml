@@ -1,0 +1,6 @@
+channel_sources:
+- duyhieu/label/conda-forge,conda-forge
+channel_targets:
+- duyhieu conda-forge
+target_platform:
+- win-64

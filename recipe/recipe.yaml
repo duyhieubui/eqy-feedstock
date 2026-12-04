@@ -5,25 +5,50 @@ package:
 source:
   url: https://codeload.github.com/YosysHQ/eqy/tar.gz/91b2178dc5b141aba3794d1d088740f9d1a48a54
   sha256: 66913ef474041c94f4e9ce3af1a7458e79dd75ca5b2e97ee01d66f3421d42017
+  patches:
+    - if: win
+      then: windows-shell.patch
 build:
-  number: 2
-  skip: not (linux and x86_64)
+  number: ${{ 3 if win else 2 }}
+  skip: not (x86_64 and (linux or win))
 requirements:
   build:
-    - ${{ compiler('cxx') }}
-    - ${{ stdlib('c') }}
-    - make
+    - if: win
+      then:
+        - gcc_win-64 15.*
+        - gxx_win-64 15.*
+      else:
+        - ${{ compiler('cxx') }}
+        - ${{ stdlib('c') }}
+        - make
   host:
-    - yosys 0.62.*
-    - readline
-    - zlib
+    - if: win
+      then:
+        - yosys ==0.62_0_g7326bb7d6
+        - python 3.12.*
+      else:
+        - yosys 0.62.*
+        - readline
+        - zlib
   run:
-    - yosys 0.62.*
     - python
     - click
-    - make
-    - readline
     - symbiyosys 0.62.*
+    - if: win
+      then:
+        - yosys ==0.62_0_g7326bb7d6
+        - libgcc >=15
+        - libstdcxx >=15
+        - libwinpthread
+        - m2-bash
+        - m2-make
+        - m2-coreutils
+        - m2-gawk
+        - m2-grep
+      else:
+        - yosys 0.62.*
+        - make
+        - readline
 tests:
   - script:
       - cd examples/simple

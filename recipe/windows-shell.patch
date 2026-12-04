@@ -1,0 +1,59 @@
+--- a/src/eqy_job.py
++++ b/src/eqy_job.py
+@@ -38,21 +38,7 @@
+         self.job = job
+         self.info = info
+         self.deps = deps
+-        if os.name == "posix":
+-            self.cmdline = cmdline
+-        else: # pragma: no cover
+-            # Windows command interpreter equivalents for sequential
+-            # commands (; => &) command grouping ({} => ()).
+-            replacements = {
+-                ";" : "&",
+-                "{" : "(",
+-                "}" : ")",
+-            }
+-
+-            cmdline_copy = cmdline
+-            for u, w in replacements.items():
+-                cmdline_copy = cmdline_copy.replace(u, w)
+-            self.cmdline = cmdline_copy
++        self.cmdline = cmdline
+         self.logfile = logfile
+         self.noprintregex = None
+         self.notify = []
+@@ -144,7 +144,12 @@
+                 fcntl.fcntl(self.p.stdout, fcntl.F_SETFL, fl | os.O_NONBLOCK)
+ 
+             else: # pragma: no cover
+-                self.p = subprocess.Popen(self.cmdline, shell=True, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
++                # EQY generates POSIX recipes even when the executable is native Windows.
++                bash = os.path.join(sys.prefix, "Library", "usr", "bin", "bash.exe")
++                env = os.environ.copy()
++                env["PATH"] = os.path.dirname(bash) + os.pathsep + env["PATH"]
++                self.p = subprocess.Popen([bash, "-c", self.cmdline], env=env,
++                        stdin=subprocess.DEVNULL, stdout=subprocess.PIPE,
+                         stderr=(subprocess.STDOUT if self.logstderr else None))
+ 
+             self.job.tasks_pending.remove(self)
+--- a/src/eqy.py
++++ b/src/eqy.py
+@@ -35,7 +35,7 @@
+ 
+ def root_path():
+     fn = getattr(sys.modules['__main__'], '__file__')
+-    root_path = os.path.abspath(os.path.dirname(fn))
++    root_path = os.path.abspath(os.path.dirname(fn)).replace(os.sep, '/')
+     return root_path
+ 
+ class DictAction(argparse.Action):
+@@ -1068,6 +1068,8 @@
+ 
+     with open(f"{args.workdir}/strategies.mk", "w") as make_f:
+         def prmkf(*args, **kwargs): print(*args, file=make_f, **kwargs)
++        if os.name == "nt":
++            prmkf("SHELL := /usr/bin/bash")
+         prmkf(".DEFAULT_GOAL := all\n")
+         final_targets = []
+         targets_by_partition = collections.defaultdict(list)
